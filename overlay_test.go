@@ -231,7 +231,7 @@ func TestVollRot(t *testing.T) {
 		l = append(l, bewertet{x, e.bewerte(Item{Preis: int64(x.Preis), Kg: int64(x.Kg)})})
 	}
 	m := tausch(l, []bewertet{{f: Feld{Preis: 13919}, u: Urteil{Prozent: 142, Farbe: "gruen"}}})
-	if len(l) != 18 || m[0].unten != "5587/kg" || m[1].z != "✗" {
+	if len(l) != 18 || m != nil { // 13919 und 142 % sind beide schlechter als 16762 und 172 %
 		t.Errorf("%d %+v", len(l), m)
 	}
 }
@@ -245,8 +245,17 @@ func TestTausch(t *testing.T) {
 	if len(m) != 2 || m[0].text != " 172%" || m[1].text != " 160%" || m[1].z != "✓" {
 		t.Errorf("%+v", m)
 	}
-	m = tausch([]bewertet{b(13509, 138, "gruen")}, []bewertet{b(13493, 163, "gruen")})
-	if m[1].z != "✗" {
+	// weniger Geld, aber mehr Prozent: zeigen, gelb
+	m = tausch([]bewertet{b(13509, 138, "gruen")}, []bewertet{b(13493, 163, "gruen"), b(1573, 23, "rot")})
+	if len(m) != 2 || m[1].z != "=" || m[1].text != " 163%" {
+		t.Errorf("%+v", m)
+	}
+	// mehr Geld, aber weniger Prozent: zeigen
+	if m = tausch([]bewertet{b(18000, 266, "gruen")}, []bewertet{b(19228, 151, "gruen")}); len(m) != 2 || m[1].z != "✓" {
+		t.Errorf("%+v", m)
+	}
+	// beides gleich oder schlechter: nichts zeigen
+	if m = tausch([]bewertet{b(13509, 138, "gruen")}, []bewertet{b(13509, 138, "gruen"), b(2989, 44, "rot")}); m != nil {
 		t.Errorf("%+v", m)
 	}
 }

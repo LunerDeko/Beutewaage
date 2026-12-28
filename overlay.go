@@ -50,6 +50,7 @@ type Overlay struct {
 	gen    atomic.Int64 // steigt mit jedem Esc; ältere Aufnahmen werden dann verworfen
 	esc    time.Time    // gesetzt: Overlay ist nach Esc ausgeblendet
 	voll   bool         // Rucksack voll
+	lohnt  bool         // dabei gibt es einen lohnenden Tausch
 	vollT  time.Time
 	links  []Feld // eigene Items im Rucksack
 	tresor []Feld // Items im Tresor, ohne Preis
@@ -280,8 +281,11 @@ func (o *Overlay) runde() (pause time.Duration) {
 		}
 		o.spuren = nil
 	} else {
-		o.verfolge(fs)
 		alle = 600 * time.Millisecond
+		if o.spuren == nil {
+			alle = 0 // neue Truhe: eigenes Inventar sofort mitlesen
+		}
+		o.verfolge(fs)
 	}
 	if o.inv {
 		alle = min(alle, 300*time.Millisecond)
@@ -311,6 +315,8 @@ func (o *Overlay) runde() (pause time.Duration) {
 		o.setze("Das Overlay zeigt einen Tipp für deinen Tresor.")
 	case len(fs) == 0:
 		o.setze("Das Overlay sucht auf dem Bildschirm nach Items.")
+	case o.voll && !o.lohnt:
+		o.setze("Rucksack voll: Hier lohnt sich kein Tausch.")
 	case o.voll:
 		o.setze("Rucksack voll: Das Overlay zeigt nur den besten Tausch.")
 	default:
@@ -448,7 +454,7 @@ type marke struct {
 	warnung bool
 }
 
-var weiss, grau = color.NRGBA{240, 244, 243, 255}, color.NRGBA{165, 180, 182, 255}
+var weiss = color.NRGBA{240, 244, 243, 255}
 
 func proKg(m marke, u Urteil) marke {
 	m.unten = strconv.FormatInt(u.ProKg, 10) + "/kg"
@@ -470,34 +476,41 @@ type bewertet struct {
 	u Urteil
 }
 
-// tausch wählt bei vollem Rucksack das günstigste eigene und das teuerste gefundene Item.
-// Hier zählt der Geldwert, denn beim Tauschen bleibt die Zahl der Plätze gleich.
+// tausch vergleicht bei vollem Rucksack das günstigste eigene Item mit den gefundenen.
+// Schilder gibt es nur, wenn rechts etwas mehr Geld bringt oder einen höheren Prozentwert hat.
+// Mehr Geld geht vor, denn beim Tauschen bleibt die Zahl der Plätze gleich.
 func tausch(links, rechts []bewertet) []marke {
-	var l, r *bewertet
+	var l, geld, proz *bewertet
 	for i := range links {
 		if b := &links[i]; b.u.Farbe != "sammeln" && (l == nil || b.f.Preis < l.f.Preis) {
 			l = b
 		}
 	}
+	if l == nil {
+		return nil
+	}
 	for i := range rechts {
-		if b := &rechts[i]; b.u.Farbe != "sammeln" && (r == nil || b.f.Preis > r.f.Preis) {
-			r = b
+		b := &rechts[i]
+		if b.u.Farbe == "sammeln" {
+			continue
 		}
+		if b.f.Preis > l.f.Preis && (geld == nil || b.f.Preis > geld.f.Preis) {
+			geld = b
+		}
+		if b.u.Prozent > l.u.Prozent && (proz == nil || b.u.Prozent > proz.u.Prozent) {
+			proz = b
+		}
+	}
+	r, z, f := geld, "✓", farben["gruen"]
+	if r == nil {
+		r, z, f = proz, "=", farben["gelb"] // weniger Geld, aber im Verhältnis zu Platz und Gewicht besser
 	}
 	if r == nil {
 		return nil
 	}
-	mr := proKg(markeFuer(r.f, r.u), r.u)
-	if l == nil {
-		return []marke{mr}
-	}
-	ml := proKg(markeFuer(l.f, l.u), l.u)
-	ml.z, ml.warnung, mr.warnung = "▼", false, false
-	if r.f.Preis > l.f.Preis {
-		mr.z, mr.f, ml.f = "✓", farben["gruen"], farben["gelb"]
-	} else {
-		mr.z, mr.f, ml.f, ml.tf = "✗", farben["rot"], grau, grau
-	}
+	ml, mr := proKg(markeFuer(l.f, l.u), l.u), proKg(markeFuer(r.f, r.u), r.u)
+	ml.z, ml.f, ml.warnung = "▼", farben["gelb"], false
+	mr.z, mr.f, mr.warnung = z, f, false
 	return []marke{ml, mr}
 }
 
@@ -555,6 +568,7 @@ func (o *Overlay) zeichne(gen int64) int {
 	var ms []marke
 	if o.voll && len(rechts) > 0 {
 		ms = tausch(links, rechts)
+		o.lohnt = len(ms) > 0
 	} else {
 		for _, b := range rechts {
 			m := markeFuer(b.f, b.u)

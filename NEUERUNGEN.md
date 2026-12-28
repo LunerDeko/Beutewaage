@@ -1,3 +1,2 @@
-- Das Overlay verschwindet schneller: Es merkt jetzt selbst, dass die Truhe zugeht, und wartet nicht mehr auf die nächste Aufnahme.
-- Tausch bei vollem Rucksack nach Geldwert: links das günstigste, rechts das teuerste Item.
-- Die Tausch-Schilder zeigen Prozentwert und Preis pro kg. In den Einstellungen geht das auch für alle Items.
+- Voller Rucksack: Schilder zum Tauschen erscheinen nur noch, wenn rechts der Geldwert oder der Prozentwert höher ist als beim günstigsten eigenen Item.
+- ✓ heißt mehr Geld. = heißt weniger oder gleich viel Geld, aber ein höherer Prozentwert.
