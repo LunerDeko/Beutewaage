@@ -282,3 +282,35 @@ func uiZeige(img *image.NRGBA, x, y int, gilt func() bool) {
 		_, _, _ = pSetWindowPos.Call(fenster, ^uintptr(0), 0, 0, 0, 0, 0x0001|0x0002|0x0010)
 	}
 }
+
+var probeDib *dib // gehört allein der Wache
+
+// zeile liest ein kurzes Stück einer Bildschirmzeile.
+func zeile(x, y, w int) []uint8 {
+	if probeDib == nil || probeDib.w < w {
+		if probeDib != nil {
+			probeDib.frei()
+			probeDib = nil
+		}
+		d, err := neueDib(w, 1)
+		if err != nil {
+			return nil
+		}
+		probeDib = d
+	}
+	s, _, _ := pGetDC.Call(0)
+	if s == 0 {
+		return nil
+	}
+	r, _, _ := pBitBlt.Call(probeDib.dc, 0, 0, uintptr(w), 1, s, uintptr(x), uintptr(y), 0x00CC0020)
+	_, _, _ = pReleaseDC.Call(0, s)
+	if r == 0 {
+		return nil
+	}
+	p := probeDib.pixel()
+	o := make([]uint8, w*3)
+	for i := 0; i < w; i++ {
+		o[i*3], o[i*3+1], o[i*3+2] = p[i*4+2], p[i*4+1], p[i*4]
+	}
+	return o
+}

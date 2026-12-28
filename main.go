@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-var version = "0.5.0"
+var version = "0.5.1"
 
 //go:embed start.json
 var startItems []byte
@@ -57,6 +57,7 @@ type Einstellungen struct {
 	TresorKg      int64 `json:"tresorKg"`
 	TresorPlaetze int64 `json:"tresorPlaetze"`
 	TresorTipps   bool  `json:"tresorTipps"`
+	ProKg         bool  `json:"proKg"`
 }
 
 type Daten struct {

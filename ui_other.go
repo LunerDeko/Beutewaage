@@ -54,3 +54,21 @@ func uiZeige(img *image.NRGBA, x, y int, gilt func() bool) {
 	_ = png.Encode(g, o)
 	g.Close()
 }
+
+func zeile(x, y, w int) []uint8 {
+	f, err := os.Open(os.Getenv("BEUTEWAAGE_TESTBILD"))
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	i, err := png.Decode(f)
+	if err != nil {
+		return nil
+	}
+	var o []uint8
+	for k := 0; k < w; k++ {
+		r, g, b, _ := i.At(x+k, y).RGBA()
+		o = append(o, uint8(r>>8), uint8(g>>8), uint8(b>>8))
+	}
+	return o
+}

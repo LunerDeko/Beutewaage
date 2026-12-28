@@ -163,6 +163,28 @@ func TestVollbild(t *testing.T) {
 		if o.voll != (i == 1) || !o.sichtbar {
 			t.Error("falscher Zustand")
 		}
+		// Wache: unverändertes Bild lässt alles stehen, geschlossene Truhe blendet ohne Esc aus
+		o.pruefeProben()
+		if len(o.proben) == 0 || o.gen.Load() != 0 {
+			t.Error("Wache schlägt grundlos an")
+		}
+		zu, _ := os.Create(p)
+		png.Encode(zu, image.NewRGBA(b))
+		zu.Close()
+		o.pruefeProben()
+		o.runde()
+		if o.gen.Load() != 1 || o.sichtbar {
+			t.Error("Wache hat das Schließen übersehen")
+		}
+		g, _ = os.Create(p)
+		png.Encode(g, im)
+		g.Close()
+		time.Sleep(400 * time.Millisecond)
+		o.runde()
+		o.runde()
+		if !o.sichtbar {
+			t.Error("nach der Wache nicht wieder da")
+		}
 		// Esc blendet aus, auch eine schon laufende Aufnahme darf nichts mehr zeigen
 		o.escape()
 		o.runde()
@@ -208,19 +230,22 @@ func TestVollRot(t *testing.T) {
 	for _, x := range leseFelder(toImg(loadPic("d24ebd15"))) {
 		l = append(l, bewertet{x, e.bewerte(Item{Preis: int64(x.Preis), Kg: int64(x.Kg)})})
 	}
-	m := tausch(l, []bewertet{{u: Urteil{Prozent: 142, Farbe: "gruen"}}})
-	if len(l) != 18 || m[0].text != " 151%" || m[1].z != "✗" {
+	m := tausch(l, []bewertet{{f: Feld{Preis: 13919}, u: Urteil{Prozent: 142, Farbe: "gruen"}}})
+	if len(l) != 18 || m[0].unten != "5587/kg" || m[1].z != "✗" {
 		t.Errorf("%d %+v", len(l), m)
 	}
 }
 
 func TestTausch(t *testing.T) {
-	b := func(p int64, f string) bewertet { return bewertet{u: Urteil{Prozent: p, Farbe: f}} }
-	m := tausch([]bewertet{b(7, "sammeln"), b(138, "gruen"), b(266, "gruen")}, []bewertet{b(25, "rot"), b(177, "gruen")})
-	if len(m) != 2 || m[0].text != " 138%" || m[1].text != " 177%" || m[1].z != "✓" {
+	b := func(preis int, p int64, f string) bewertet {
+		return bewertet{Feld{Preis: preis}, Urteil{Prozent: p, Farbe: f}}
+	}
+	// Es zählt der Geldwert, nicht die Prozentzahl
+	m := tausch([]bewertet{b(500, 7, "sammeln"), b(19228, 151, "gruen"), b(16762, 172, "gruen")}, []bewertet{b(1573, 23, "rot"), b(17280, 160, "gruen")})
+	if len(m) != 2 || m[0].text != " 172%" || m[1].text != " 160%" || m[1].z != "✓" {
 		t.Errorf("%+v", m)
 	}
-	m = tausch([]bewertet{b(138, "gruen")}, []bewertet{b(120, "gruen")})
+	m = tausch([]bewertet{b(13509, 138, "gruen")}, []bewertet{b(13493, 163, "gruen")})
 	if m[1].z != "✗" {
 		t.Errorf("%+v", m)
 	}

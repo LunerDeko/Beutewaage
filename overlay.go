@@ -54,7 +54,79 @@ type Overlay struct {
 	links  []Feld // eigene Items im Rucksack
 	tresor []Feld // Items im Tresor, ohne Preis
 	inv    bool   // eigenes Inventar ist zu sehen
-	linksT time.Time
+
+	genAlt      int64     // zuletzt verarbeiteter Stand von gen
+	pause       time.Time // nach dem Schließen kurz nichts Neues zeigen
+	linksProben []probe
+	proben      []probe // Stellen, an denen die Wache das Schließen erkennt
+	linksT      time.Time
+}
+
+// probe ist ein Stück des Farbstreifens eines Feldes, so wie es beim Lesen aussah.
+type probe struct {
+	x, y int
+	rgb  []uint8
+}
+
+func probenAus(im *Img, ox, oy int, fs []Feld) (ps []probe) {
+	n := min(4, len(fs))
+	for i := 0; i < n; i++ {
+		f := fs[i*len(fs)/n]
+		H := float64(f.H)
+		p := probe{x: f.R - int(4*H), y: f.Y + f.H + int(math.Round(.5*H))}
+		w := int(3 * H)
+		lx, ly := p.x-ox, p.y-oy
+		if lx < 0 || ly < 0 || lx+w > im.W || ly >= im.H {
+			continue
+		}
+		a := (ly*im.W + lx) * 3
+		p.rgb = append([]uint8(nil), im.RGB[a:a+w*3]...)
+		ps = append(ps, p)
+	}
+	return
+}
+
+// wache prüft alle paar Millisekunden nur diese Stellen. Ändern sich die meisten, ist das
+// Fenster im Spiel zu, und das Overlay verschwindet, ohne auf die nächste Aufnahme zu warten.
+func (o *Overlay) wache() {
+	uiThreadFest()
+	for {
+		time.Sleep(20 * time.Millisecond)
+		o.pruefeProben()
+	}
+}
+
+func (o *Overlay) pruefeProben() {
+	o.mu.Lock()
+	ps, g := o.proben, o.gen.Load()
+	o.mu.Unlock()
+	anders := 0
+	for _, p := range ps {
+		z := zeile(p.x, p.y, len(p.rgb)/3)
+		if len(z) != len(p.rgb) {
+			return
+		}
+		s := 0
+		for i := range z {
+			s += abs(int(z[i]) - int(p.rgb[i]))
+		}
+		if s > 20*len(z) {
+			anders++
+		}
+	}
+	if anders*2 <= len(ps) {
+		return
+	}
+	o.mu.Lock()
+	zu := o.gen.CompareAndSwap(g, g+1)
+	if zu {
+		o.proben = nil
+		o.pause = time.Now().Add(350 * time.Millisecond)
+	}
+	o.mu.Unlock()
+	if zu {
+		uiZeige(nil, 0, 0, nil)
+	}
 }
 
 func neuesOverlay(a *App) *Overlay {
@@ -70,6 +142,7 @@ func neuesOverlay(a *App) *Overlay {
 	}, o.escape)
 	o.taste(a.d.Einstellungen.Taste)
 	go o.laufe()
+	go o.wache()
 	return o
 }
 
@@ -135,6 +208,7 @@ func (o *Overlay) escape() bool {
 		return false
 	}
 	o.gen.Add(1)
+	o.proben = nil
 	o.esc = time.Now()
 	return true
 }
@@ -156,8 +230,15 @@ func (o *Overlay) runde() (pause time.Duration) {
 	}()
 	o.mu.Lock()
 	an, hinweis, esc := o.an, time.Now().Before(o.hinweis), o.esc
-	gen := o.gen.Load()
+	gen, pausiert := o.gen.Load(), time.Now().Before(o.pause)
 	o.mu.Unlock()
+	if gen != o.genAlt { // seit der letzten Runde ausgeblendet
+		o.genAlt, o.spuren, o.linksT = gen, nil, time.Time{}
+		o.verberge()
+	}
+	if an && pausiert {
+		return 30 * time.Millisecond
+	}
 	if !an {
 		o.spuren = nil
 		if hinweis {
@@ -205,10 +286,20 @@ func (o *Overlay) runde() (pause time.Duration) {
 	if o.inv {
 		alle = min(alle, 300*time.Millisecond)
 	}
+	proben := probenAus(im, ox, oy, fs)
 	if t0.Sub(o.linksT) >= alle {
-		o.leseLinks()
+		o.linksProben = o.leseLinks()
+	}
+	if len(fs) == 0 {
+		proben = o.linksProben
 	}
 	n := o.zeichne(gen)
+	o.mu.Lock()
+	if n == 0 || o.gen.Load() != gen {
+		proben = nil
+	}
+	o.proben = proben
+	o.mu.Unlock()
 	switch {
 	case n == 0 && hinweis:
 		o.meldung("Overlay an")
@@ -233,11 +324,11 @@ func (o *Overlay) runde() (pause time.Duration) {
 }
 
 // leseLinks liest das eigene Inventar: ob der Rucksack voll ist, seine Items und den Tresor.
-func (o *Overlay) leseLinks() {
+func (o *Overlay) leseLinks() []probe {
 	o.linksT = time.Now()
 	im, ox, oy, err := aufnahme(0)
 	if err != nil {
-		return
+		return nil
 	}
 	hat, platz, rechts, unten, ok := rucksack(im)
 	o.inv, o.links, o.tresor = ok, nil, nil
@@ -247,7 +338,7 @@ func (o *Overlay) leseLinks() {
 		if time.Since(o.vollT) > 3*time.Second {
 			o.voll = false
 		}
-		return
+		return nil
 	}
 	for _, f := range leseAlle(im, true) {
 		imTresor := f.Preis == 0 && f.R < rechts && f.Y > unten
@@ -258,6 +349,7 @@ func (o *Overlay) leseLinks() {
 			o.links = append(o.links, f)
 		}
 	}
+	return probenAus(im, ox, oy, o.links)
 }
 
 // tresorTipp sucht ein Rucksack-Item, das sicher wertvoller ist als ein Item im Tresor.
@@ -350,12 +442,18 @@ func abs(a int) int { return max(a, -a) }
 type marke struct {
 	x, y, h int
 	text    string
+	unten   string // zweite Zeile
 	z       string
 	f, tf   color.NRGBA
 	warnung bool
 }
 
 var weiss, grau = color.NRGBA{240, 244, 243, 255}, color.NRGBA{165, 180, 182, 255}
+
+func proKg(m marke, u Urteil) marke {
+	m.unten = strconv.FormatInt(u.ProKg, 10) + "/kg"
+	return m
+}
 
 func markeFuer(s Feld, u Urteil) marke {
 	H := float64(s.H)
@@ -372,29 +470,30 @@ type bewertet struct {
 	u Urteil
 }
 
-// tausch wählt bei vollem Rucksack das schlechteste eigene und das beste gefundene Item.
+// tausch wählt bei vollem Rucksack das günstigste eigene und das teuerste gefundene Item.
+// Hier zählt der Geldwert, denn beim Tauschen bleibt die Zahl der Plätze gleich.
 func tausch(links, rechts []bewertet) []marke {
 	var l, r *bewertet
 	for i := range links {
-		if b := &links[i]; b.u.Farbe != "sammeln" && (l == nil || b.u.Prozent < l.u.Prozent) {
+		if b := &links[i]; b.u.Farbe != "sammeln" && (l == nil || b.f.Preis < l.f.Preis) {
 			l = b
 		}
 	}
 	for i := range rechts {
-		if b := &rechts[i]; b.u.Farbe != "sammeln" && (r == nil || b.u.Prozent > r.u.Prozent) {
+		if b := &rechts[i]; b.u.Farbe != "sammeln" && (r == nil || b.f.Preis > r.f.Preis) {
 			r = b
 		}
 	}
 	if r == nil {
 		return nil
 	}
-	mr := markeFuer(r.f, r.u)
+	mr := proKg(markeFuer(r.f, r.u), r.u)
 	if l == nil {
 		return []marke{mr}
 	}
-	ml := markeFuer(l.f, l.u)
+	ml := proKg(markeFuer(l.f, l.u), l.u)
 	ml.z, ml.warnung, mr.warnung = "▼", false, false
-	if r.u.Prozent > l.u.Prozent {
+	if r.f.Preis > l.f.Preis {
 		mr.z, mr.f, ml.f = "✓", farben["gruen"], farben["gelb"]
 	} else {
 		mr.z, mr.f, ml.f, ml.tf = "✗", farben["rot"], grau, grau
@@ -458,7 +557,11 @@ func (o *Overlay) zeichne(gen int64) int {
 		ms = tausch(links, rechts)
 	} else {
 		for _, b := range rechts {
-			ms = append(ms, markeFuer(b.f, b.u))
+			m := markeFuer(b.f, b.u)
+			if e.ProKg && b.u.Farbe != "sammeln" {
+				m = proKg(m, b.u)
+			}
+			ms = append(ms, m)
 		}
 	}
 	ms = append(ms, tresorMarken(rein, raus)...)
@@ -509,7 +612,7 @@ func (o *Overlay) meldung(s string) {
 	x, y, w := schirmMitte()
 	h := max(34, w/55)
 	img := image.NewNRGBA(image.Rect(0, 0, h*8, h+4))
-	b := o.schild(img, 0, 2, h, []stueck{{s, color.NRGBA{234, 241, 239, 255}}}, color.NRGBA{233, 196, 106, 255})
+	b := o.schild(img, 0, 2, h, []stueck{{s, color.NRGBA{234, 241, 239, 255}}}, color.NRGBA{233, 196, 106, 255}, "")
 	uiZeige(img, x-b/2, y+h, nil)
 	o.letztes, o.sichtbar = s, true
 }
@@ -525,7 +628,7 @@ func (o *Overlay) male(ms []marke) (*image.NRGBA, int, int) {
 	x0, y0, x1, y1 := ms[0].x, ms[0].y, 0, 0
 	for _, m := range ms {
 		x0, y0 = min(x0, m.x), min(y0, m.y)
-		x1, y1 = max(x1, m.x+m.h*5), max(y1, m.y+m.h)
+		x1, y1 = max(x1, m.x+m.h*5), max(y1, m.y+2*m.h)
 	}
 	x0, y0 = x0-2, y0-2
 	img := image.NewNRGBA(image.Rect(0, 0, x1-x0+4, y1-y0+4))
@@ -537,13 +640,13 @@ func (o *Overlay) male(ms []marke) (*image.NRGBA, int, int) {
 		if m.warnung {
 			t = append(t, stueck{" ⚠", farben["gelb"]})
 		}
-		o.schild(img, m.x-x0, m.y-y0, m.h, t, m.f)
+		o.schild(img, m.x-x0, m.y-y0, m.h, t, m.f, m.unten)
 	}
 	return img, x0, y0
 }
 
 // schild zeichnet ein dunkles Schild mit farbigem Rand und liefert seine Breite.
-func (o *Overlay) schild(img *image.NRGBA, x, y, h int, ts []stueck, rand color.NRGBA) int {
+func (o *Overlay) schild(img *image.NRGBA, x, y, h int, ts []stueck, rand color.NRGBA, unten string) int {
 	k := float64(h) * .66 / 56 // Schriftgröße im Verhältnis zum Atlas
 	breite := func(t string) (b float64) {
 		for _, r := range t {
@@ -556,11 +659,17 @@ func (o *Overlay) schild(img *image.NRGBA, x, y, h int, ts []stueck, rand color.
 	for _, t := range ts {
 		w += breite(t.t)
 	}
+	const klein = .8 // Schriftgröße der zweiten Zeile
+	hoehe := h
+	if unten != "" {
+		w = max(w, 2*pad+breite(unten)*klein)
+		hoehe = int(float64(h) * 1.62)
+	}
 	r := float64(h) * .28
-	for py := 0; py < h; py++ {
+	for py := 0; py < hoehe; py++ {
 		for px := 0; px < int(w)+1; px++ {
 			dx := math.Abs(float64(px)+.5-w/2) - (w/2 - r)
-			dy := math.Abs(float64(py)+.5-float64(h)/2) - (float64(h)/2 - r)
+			dy := math.Abs(float64(py)+.5-float64(hoehe)/2) - (float64(hoehe)/2 - r)
 			d := math.Hypot(math.Max(dx, 0), math.Max(dy, 0)) + math.Min(math.Max(dx, dy), 0) - r
 			if a := math.Min(1, math.Max(0, .5-d)); a > 0 {
 				g := color.NRGBA{16, 24, 27, uint8(235 * a)}
@@ -573,23 +682,29 @@ func (o *Overlay) schild(img *image.NRGBA, x, y, h int, ts []stueck, rand color.
 			}
 		}
 	}
-	cx := float64(x) + pad
-	oben := float64(y) + float64(h)*.5 - 40*k // Mitte der Ziffern liegt im Atlas bei y=40
-	for _, t := range ts {
-		for _, c := range t.t {
-			z := o.zeichen[string(c)]
-			for py := int(oben); py < y+h; py++ {
-				for px := int(cx); px <= int(cx+float64(z[1])*k); px++ {
-					a := o.deckung(float64(z[0])+(float64(px)-cx)/k, (float64(py)-oben)/k, 1/k, z)
-					if a > 0 && image.Pt(px, py).In(img.Rect) {
-						u := img.NRGBAAt(px, py)
-						m := func(v, n uint8) uint8 { return uint8(float64(v)*(1-a) + float64(n)*a) }
-						img.SetNRGBA(px, py, color.NRGBA{m(u.R, t.f.R), m(u.G, t.f.G), m(u.B, t.f.B), max(u.A, uint8(255*a))})
+	schreibe := func(ts []stueck, mitte, k float64) {
+		cx := float64(x) + pad
+		oben := mitte - 40*k // Mitte der Ziffern liegt im Atlas bei y=40
+		for _, t := range ts {
+			for _, c := range t.t {
+				z := o.zeichen[string(c)]
+				for py := int(oben); py < int(oben+80*k)+1; py++ {
+					for px := int(cx); px <= int(cx+float64(z[1])*k); px++ {
+						a := o.deckung(float64(z[0])+(float64(px)-cx)/k, (float64(py)-oben)/k, 1/k, z)
+						if a > 0 && image.Pt(px, py).In(img.Rect) {
+							u := img.NRGBAAt(px, py)
+							m := func(v, n uint8) uint8 { return uint8(float64(v)*(1-a) + float64(n)*a) }
+							img.SetNRGBA(px, py, color.NRGBA{m(u.R, t.f.R), m(u.G, t.f.G), m(u.B, t.f.B), max(u.A, uint8(255*a))})
+						}
 					}
 				}
+				cx += float64(z[1]) * k
 			}
-			cx += float64(z[1]) * k
 		}
+	}
+	schreibe(ts, float64(y)+float64(h)*.5, k)
+	if unten != "" {
+		schreibe([]stueck{{unten, weiss}}, float64(y)+float64(h)*1.12, k*klein)
 	}
 	return int(w) + 1
 }
