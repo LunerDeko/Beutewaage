@@ -56,11 +56,14 @@ type Overlay struct {
 	tresor []Feld // Items im Tresor, ohne Preis
 	inv    bool   // eigenes Inventar ist zu sehen
 
-	genAlt      int64     // zuletzt verarbeiteter Stand von gen
-	pause       time.Time // nach dem Schließen kurz nichts Neues zeigen
-	linksProben []probe
-	proben      []probe // Stellen, an denen die Wache das Schließen erkennt
-	linksT      time.Time
+	genAlt       int64     // zuletzt verarbeiteter Stand von gen
+	pause        time.Time // nach dem Schließen kurz nichts Neues zeigen
+	linksProben  []probe
+	pausenZeit   time.Duration
+	auftragSicht bool         // tägliche Aufträge sind offen
+	warnt        map[int]bool // Karten, für die der Ton schon kam
+	proben       []probe      // Stellen, an denen die Wache das Schließen erkennt
+	linksT       time.Time
 }
 
 // probe ist ein Stück des Farbstreifens eines Feldes, so wie es beim Lesen aussah.
@@ -122,7 +125,7 @@ func (o *Overlay) pruefeProben() {
 	zu := o.gen.CompareAndSwap(g, g+1)
 	if zu {
 		o.proben = nil
-		o.pause = time.Now().Add(350 * time.Millisecond)
+		o.pause = time.Now().Add(o.pausenZeit)
 	}
 	o.mu.Unlock()
 	if zu {
@@ -250,6 +253,12 @@ func (o *Overlay) runde() (pause time.Duration) {
 		return 100 * time.Millisecond
 	}
 	t0 := time.Now()
+	o.app.mu.Lock()
+	e := o.app.d.Einstellungen
+	o.app.mu.Unlock()
+	if o.auftragSicht && esc.IsZero() && o.auftragRunde(e, gen) {
+		return max(80*time.Millisecond, time.Since(t0))
+	}
 	im, ox, oy, err := aufnahme(1)
 	if err != nil {
 		o.setze(err.Error())
@@ -262,7 +271,14 @@ func (o *Overlay) runde() (pause time.Duration) {
 		o.verberge()
 		// Nach Esc: warten, bis alles zu ist. Bleibt sie offen, war Esc für etwas anderes.
 		o.leseLinks()
-		if len(fs) == 0 && !o.inv || t0.Sub(esc) > 1500*time.Millisecond {
+		zu := len(fs) == 0 && !o.inv
+		if zu && e.Auftraege {
+			if b, _, _, err := aufnahme(2); err == nil {
+				_, _, _, h := schirm()
+				zu = len(leseAuftraege(b, h)) == 0
+			}
+		}
+		if zu || t0.Sub(esc) > 1500*time.Millisecond {
 			o.mu.Lock()
 			if o.esc.Equal(esc) {
 				o.esc = time.Time{}
@@ -290,6 +306,10 @@ func (o *Overlay) runde() (pause time.Duration) {
 	if o.inv {
 		alle = min(alle, 300*time.Millisecond)
 	}
+	if len(fs) == 0 && !o.inv && o.auftragRunde(e, gen) {
+		o.spuren = nil
+		return max(80*time.Millisecond, time.Since(t0))
+	}
 	proben := probenAus(im, ox, oy, fs)
 	if t0.Sub(o.linksT) >= alle {
 		o.linksProben = o.leseLinks()
@@ -302,7 +322,7 @@ func (o *Overlay) runde() (pause time.Duration) {
 	if n == 0 || o.gen.Load() != gen {
 		proben = nil
 	}
-	o.proben = proben
+	o.proben, o.pausenZeit = proben, 350*time.Millisecond
 	o.mu.Unlock()
 	switch {
 	case n == 0 && hinweis:
@@ -623,7 +643,7 @@ func (o *Overlay) meldung(s string) {
 	if o.letztes == s && o.sichtbar {
 		return
 	}
-	x, y, w := schirmMitte()
+	x, y, w, _ := schirm()
 	h := max(34, w/55)
 	img := image.NewNRGBA(image.Rect(0, 0, h*8, h+4))
 	b := o.schild(img, 0, 2, h, []stueck{{s, color.NRGBA{234, 241, 239, 255}}}, color.NRGBA{233, 196, 106, 255}, "")

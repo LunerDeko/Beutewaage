@@ -126,24 +126,28 @@ func monitor() (rechteck, bool) {
 	return mi.Monitor, r != 0
 }
 
-func schirmMitte() (int, int, int) {
+// schirm liefert Mitte, Oberkante, Breite und Höhe des aktiven Bildschirms.
+func schirm() (int, int, int, int) {
 	m, _ := monitor()
-	return int(m.L+m.R) / 2, int(m.T), int(m.R - m.L)
+	return int(m.L+m.R) / 2, int(m.T), int(m.R - m.L), int(m.B - m.T)
 }
 
 func uiThreadFest() { runtime.LockOSThread() }
 
 var (
-	flaechen [2]*dib
-	bilder   [2]*Img
+	flaechen [3]*dib
+	bilder   [3]*Img
 )
 
-// aufnahme kopiert die linke (0) oder rechte (1) Hälfte des Bildschirms mit dem aktiven Fenster
+// aufnahme kopiert die linke (0) oder rechte (1) Hälfte oder den Auftragsstreifen (2) des Bildschirms mit dem aktiven Fenster
 // in den Arbeitsspeicher. Es wird nichts gespeichert.
 func aufnahme(teil int) (*Img, int, int, error) {
 	m, ok := monitor()
 	w, h := int(m.R-m.L)/2, int(m.B-m.T)
-	x0 := int(m.L) + teil*w
+	x0, y0 := int(m.L)+teil*w, int(m.T)
+	if teil == 2 { // ganze Breite, nur der Streifen mit den Belohnungen der Aufträge
+		w, x0, y0, h = int(m.R-m.L), int(m.L), y0+h*2/5, h/2
+	}
 	if !ok || w <= 0 || h <= 0 {
 		return nil, 0, 0, errors.New("Der Bildschirm wurde nicht gefunden.")
 	}
@@ -165,7 +169,7 @@ func aufnahme(teil int) (*Img, int, int, error) {
 	if s == 0 {
 		return nil, 0, 0, errors.New("Der Bildschirm lässt sich gerade nicht lesen.")
 	}
-	r, _, _ := pBitBlt.Call(flaeche.dc, 0, 0, uintptr(w), uintptr(h), s, uintptr(x0), uintptr(m.T), 0x00CC0020)
+	r, _, _ := pBitBlt.Call(flaeche.dc, 0, 0, uintptr(w), uintptr(h), s, uintptr(x0), uintptr(y0), 0x00CC0020)
 	_, _, _ = pReleaseDC.Call(0, s)
 	if r == 0 {
 		return nil, 0, 0, errors.New("Der Bildschirm lässt sich gerade nicht lesen.")
@@ -181,7 +185,7 @@ func aufnahme(teil int) (*Img, int, int, error) {
 	if !hell {
 		return nil, 0, 0, errors.New("Windows liefert nur ein schwarzes Bild. Das Spiel muss im randlosen Vollbild laufen.")
 	}
-	return bild, x0, int(m.T), nil
+	return bild, x0, y0, nil
 }
 
 var uiAuftraege = make(chan func(), 64)
@@ -313,4 +317,11 @@ func zeile(x, y, w int) []uint8 {
 		o[i*3], o[i*3+1], o[i*3+2] = p[i*4+2], p[i*4+1], p[i*4]
 	}
 	return o
+}
+
+var tonDaten = tonDatei() // muss beim Abspielen im Speicher bleiben
+
+func spieleTon() {
+	// SND_ASYNC | SND_NODEFAULT | SND_MEMORY
+	_, _, _ = syscall.NewLazyDLL("winmm.dll").NewProc("PlaySoundW").Call(uintptr(unsafe.Pointer(&tonDaten[0])), 0, 0x1|0x2|0x4)
 }

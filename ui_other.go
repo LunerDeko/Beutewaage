@@ -22,12 +22,27 @@ func aufnahme(teil int) (*Img, int, int, error) {
 		return nil, 0, 0, err
 	}
 	b := i.Bounds()
+	if teil == 2 {
+		y := b.Dy() * 2 / 5
+		h := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()/2))
+		draw.Draw(h, h.Rect, i, image.Pt(0, y), draw.Src)
+		return toImg(h), 0, y, nil
+	}
 	h := image.NewRGBA(image.Rect(0, 0, b.Dx()/2, b.Dy()))
 	x := teil * (b.Dx() / 2)
 	draw.Draw(h, h.Rect, i, image.Pt(x, 0), draw.Src)
 	return toImg(h), x, 0, nil
 }
-func schirmMitte() (int, int, int)      { return 960, 0, 1920 }
+func schirm() (int, int, int, int) {
+	f, err := os.Open(os.Getenv("BEUTEWAAGE_TESTBILD"))
+	if err == nil {
+		defer f.Close()
+		if c, _, err := image.DecodeConfig(f); err == nil {
+			return c.Width / 2, 0, c.Width, c.Height
+		}
+	}
+	return 960, 0, 1920, 1080
+}
 func uiThreadFest()                     {}
 func uiStart(func(), func() bool)       {}
 func uiTaste(m, k uint32, f func(bool)) { f(true) }
@@ -72,3 +87,5 @@ func zeile(x, y, w int) []uint8 {
 	}
 	return o
 }
+
+func spieleTon() {}

@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-var version = "0.5.2"
+var version = "0.6.0"
 
 //go:embed start.json
 var startItems []byte
@@ -58,6 +58,10 @@ type Einstellungen struct {
 	TresorPlaetze int64 `json:"tresorPlaetze"`
 	TresorTipps   bool  `json:"tresorTipps"`
 	ProKg         bool  `json:"proKg"`
+
+	Auftraege   bool `json:"auftraege"`
+	AuftragLila bool `json:"auftragLila"`
+	AuftragTon  bool `json:"auftragTon"`
 }
 
 type Daten struct {
@@ -173,7 +177,7 @@ func dataDir() string {
 
 func standard() Daten {
 	home, _ := os.UserHomeDir()
-	d := Daten{Format: 2, Einstellungen: Einstellungen{Plaetze: 21, MaxKg: 74, RefPreis: 6750, RefKg: 1, Gelb: 90, Gruen: 110, Sammeln: true, Taste: "Strg+F8", Merken: true, TresorKg: 17, TresorPlaetze: 3, TresorTipps: true, Eingang: filepath.Join(home, "Pictures", "Beutewaage-Eingang")}}
+	d := Daten{Format: 2, Einstellungen: Einstellungen{Plaetze: 21, MaxKg: 74, RefPreis: 6750, RefKg: 1, Gelb: 90, Gruen: 110, Sammeln: true, Taste: "Strg+F8", Merken: true, TresorKg: 17, TresorPlaetze: 3, TresorTipps: true, Auftraege: true, Eingang: filepath.Join(home, "Pictures", "Beutewaage-Eingang")}}
 	_ = json.Unmarshal(startItems, &d.Items)
 	return d
 }
@@ -623,6 +627,10 @@ func (a *App) routes() http.Handler {
 		a.mu.Unlock()
 		an, st := a.ov.stand()
 		antwort(w, 200, map[string]any{"an": an, "status": st, "gesehen": n})
+	})
+	m.HandleFunc("POST /api/ton", func(w http.ResponseWriter, r *http.Request) {
+		spieleTon()
+		antwort(w, 200, map[string]bool{"ok": true})
 	})
 	m.HandleFunc("POST /api/overlay", func(w http.ResponseWriter, r *http.Request) {
 		a.ov.schalte(r.FormValue("an") == "1")

@@ -1,2 +1,3 @@
-- Voller Rucksack: Schilder zum Tauschen erscheinen nur noch, wenn rechts der Geldwert oder der Prozentwert höher ist als beim günstigsten eigenen Item.
-- ✓ heißt mehr Geld. = heißt weniger oder gleich viel Geld, aber ein höherer Prozentwert.
+- Tägliche Aufträge: Liegt der orangene Kristall in einem Angebot, umrandet das Overlay die Karte und zeigt „STOPP“ über dem Aktualisieren-Knopf.
+- In den Einstellungen: auch beim lila Kristall warnen, Signalton zuschalten oder die Warnung abschalten.
+- Klicks kommen weiterhin immer ganz normal im Spiel an.

@@ -4,6 +4,7 @@ Windows-Programm, das Fundstücke nach Preis, Gewicht und Inventarplatz bewertet
 
 **Herunterladen:** `Beutewaage.exe` unter [Releases](https://github.com/LunerDeko/Beutewaage/releases/latest)
 
+- Warnt bei den täglichen Aufträgen, bevor man einen gesuchten Kristall wegaktualisiert.
 - Liest nur Bildschirmpixel und eigene Screenshots, keine Spieldateien und keinen Speicher.
 - Klickt und drückt nichts. Aufnahmen werden sofort verworfen.
 - Der Herausgeber des Spiels hat das Overlay weder erlaubt noch ausdrücklich verboten. Nutzung auf eigenes Risiko.
