@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Beutewaage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23152326'/%3E%3Cpath d='M16 6v19M9 26h14M6 11h20M6 11l-3 7h6zM26 11l-3 7h6z' fill='none' stroke='%23e9c46a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#111a1c;--fl:#182427;--fl2:#203034;--li:#2f4449;--tx:#eaf1ef;--mu:#9db1b0;--ak:#e9c46a;--gr:#58d08b;--ge:#f2cf57;--ro:#ff7d6e;--st:#8fd3ff;
+--Prismana:linear-gradient(90deg,#7b6bff,#6aaef5 45%,#ff9fdc);--Orange:#e29a45;--Lila:#b765e0;--Blau:#4d93e6;--Grün:#55b97a;--Grau:#93a0a2}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,.z{font-family:Bahnschrift,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:24px;margin:0;font-weight:600}h2{font-size:17px;margin:0 0 10px;font-weight:600}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--li)}
+header .sp{flex:1}header small{color:var(--mu)}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--fl2);border:1px solid var(--li);border-radius:7px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mu)}button.h{background:var(--ak);color:#1c1a10;border-color:var(--ak);font-weight:600}
+button.h:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}button.l{background:none;border-color:transparent;color:var(--mu);padding:4px 8px}button.l:hover{color:var(--tx);border-color:var(--li)}
+:focus-visible{outline:2px solid var(--ak);outline-offset:2px}
+input,select{background:#0d1517;border:1px solid var(--li);border-radius:7px;padding:7px 9px;min-width:0;width:100%}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--ak);margin:0;flex:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+#links{display:flex;flex-direction:column;min-height:0;min-width:0}
+.leiste{display:flex;gap:10px;padding:14px 22px;align-items:center}.leiste input{max-width:260px}.leiste select{width:auto}
+.leiste span{color:var(--mu);margin-left:auto;white-space:nowrap}
+.tb{overflow:auto;flex:1;padding:0 22px 20px}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:500;color:var(--mu);z-index:1;border-bottom:1px solid var(--li);padding:0}
+th button{background:none;border:0;padding:8px;color:inherit;width:100%;text-align:inherit;border-radius:4px}th button:hover{color:var(--tx)}
+td{padding:7px 8px;border-bottom:1px solid #1e2c30}tbody tr:hover{background:var(--fl)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.n{font-family:Bahnschrift,"Segoe UI",sans-serif}
+.s{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.s i{width:22px;height:9px;border-radius:3px;flex:none}
+.u{display:grid;grid-template-columns:22px 74px minmax(60px,1fr);align-items:center;gap:8px}
+.u b{font-size:17px;text-align:center}.gruen{color:var(--gr)}.gelb{color:var(--ge)}.rot{color:var(--ro)}.sammeln{color:var(--st)}
+.skala{height:6px;background:var(--fl2);border-radius:3px;position:relative}.skala i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:currentColor}
+.skala::after{content:"";position:absolute;left:33.3%;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.55}
+.u small{grid-column:2/4;color:var(--mu)}
+td .l{visibility:hidden}tr:hover .l,td .l:focus-visible{visibility:visible}
+aside{border-left:1px solid var(--li);overflow:auto;padding:18px;background:var(--fl)}aside section{margin-bottom:26px}aside p{color:var(--mu);margin:8px 0}
+#ablage{border:2px dashed var(--li);border-radius:10px;padding:22px 14px;text-align:center;width:100%;white-space:normal;background:none}
+#ablage strong{display:block;font-size:16px;color:var(--tx)}#ablage span{color:var(--mu)}body.zieh #ablage{border-color:var(--ak);background:#e9c46a18}
+.r{display:flex;gap:8px}.r>*{flex:1}label{display:block;color:var(--mu);font-size:13.5px}label input,label select{color:var(--tx);font-size:15px;margin-top:3px}
+label.c{display:flex;gap:9px;align-items:center;color:var(--tx);font-size:15px}label.c input{margin:0}
+#sofort{min-height:62px;margin-top:12px}#sofort .gross{font:600 27px Bahnschrift,"Segoe UI",sans-serif}
+dialog{background:var(--fl);color:inherit;border:1px solid var(--li);border-radius:12px;padding:0;width:min(1080px,95vw);max-height:92vh}
+dialog[open]{display:flex;flex-direction:column}dialog.k{width:min(500px,95vw)}dialog::backdrop{background:#070c0dcc}
+.dk{padding:18px 22px;border-bottom:1px solid var(--li)}.dk p{margin:4px 0 0;color:var(--mu)}.dk h2{margin:0}.di{overflow:auto;padding:16px 22px;flex:1}.df{padding:14px 22px;border-top:1px solid var(--li);display:flex;gap:10px;align-items:center}.df .sp{flex:1;color:var(--mu)}
+.b{display:grid;grid-template-columns:24px 210px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--li);align-items:start}.b:last-child{border:0}
+.b>input{margin-top:26px}.b img{width:210px;height:120px;object-fit:contain;background:#0d1517;border-radius:6px}
+.f{display:grid;grid-template-columns:2.2fr 1.1fr .7fr .8fr 1.2fr;gap:8px}.hi{color:var(--ge);margin:8px 0 0}.ok{color:var(--mu);margin:8px 0 0}.fe{color:var(--ro);margin:8px 0 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g .w{grid-column:1/3}
+#meld{position:fixed;left:22px;bottom:20px;background:var(--fl2);border:1px solid var(--li);border-left:4px solid var(--ak);border-radius:8px;padding:11px 15px;max-width:520px;box-shadow:0 8px 30px #0008;z-index:9}#meld.e{border-left-color:var(--ro)}[hidden]{display:none!important}
+#aus{background:var(--ro);color:#24100d;padding:9px 22px;font-weight:600}footer{color:var(--mu);font-size:12.5px;padding:7px 22px;border-top:1px solid var(--li)}
+.leer{color:var(--mu);padding:40px 0;text-align:center}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr) 270px}.pk{display:none}.f{grid-template-columns:1fr 1fr 1fr}.f label:first-child{grid-column:1/4}}
+@media(max-width:760px){body{height:auto}main{display:block}aside{border:0;border-top:1px solid var(--li)}.tb{overflow:auto}.leiste{flex-wrap:wrap}.b{grid-template-columns:24px 1fr}.b>div{grid-column:1/3}.b img{width:100%}}
+@media(prefers-reduced-motion:no-preference){.skala i{transition:width .25s}}
+</style></head><body>
+<div id="aus" hidden>Das Programm läuft nicht mehr. Schließ dieses Fenster und starte Beutewaage neu.</div>
+<header><h1>Beutewaage</h1><small id="zahl"></small><div class="sp"></div><button id="neu">Item von Hand anlegen</button><button id="upd">Nach Updates suchen</button><button id="einst">Einstellungen</button></header>
+<main><div id="links">
+<div class="leiste"><input id="suche" type="search" placeholder="Item suchen" aria-label="Item suchen"><select id="fs" aria-label="Seltenheit filtern"><option value="">Alle Seltenheiten</option><option>Prismana</option><option>Orange</option><option>Lila</option><option>Blau</option><option>Grün</option><option>Grau</option></select><span id="treffer"></span></div>
+<div class="tb"><table><thead><tr id="kopf"></tr></thead><tbody id="zeilen"></tbody></table><div id="leer" class="leer" hidden>Kein Item passt zu deiner Suche.</div></div></div>
+<aside><section><h2>Overlay</h2><p id="ovt" aria-live="polite"></p><div class="r"><button id="ovb" class="h">Overlay einschalten</button></div><p>Lass dieses Fenster offen, minimieren ist in Ordnung.</p></section>
+<section id="ges" hidden><h2>Neu gesehen</h2><p id="gest"></p><div class="r"><button id="gesb">Prüfen</button></div></section>
+<section><h2>Screenshots einlesen</h2><button id="ablage"><strong>Bilder hier ablegen</strong><span>oder klicken und auswählen. Einfügen mit Strg+V geht auch.</span></button><input id="datei" type="file" accept="image/png,image/jpeg" multiple hidden>
+<p>Diese Bilder werden nur gelesen und nicht gespeichert.</p></section>
+<section><h2>Eingangsordner</h2><p id="eintext" aria-live="polite"></p><div class="r"><button id="einlesen" class="h">Einlesen</button><button id="ordner">Ordner öffnen</button></div><p>Übernommene Screenshots aus diesem Ordner werden danach endgültig gelöscht.</p></section>
+<section><h2>Schnell prüfen</h2><div class="r"><label>Preis<input id="sp" inputmode="numeric"></label><label>Gewicht (kg)<input id="sk" inputmode="numeric"></label></div><div id="sofort" aria-live="polite"></div></section></aside></main>
+<footer>©Pawprint Interactive Entertainment Pte. Ltd.,fan-made, not official</footer>
+<div id="meld" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dk"><h2 id="dt">Gelesene Items prüfen</h2><p id="dtext"></p></div><div class="di" id="liste"></div><div class="df"><span class="sp" id="dstand"></span><button id="dzu">Abbrechen</button><button id="dok" class="h">Übernehmen</button></div></dialog>
+<dialog id="idlg" class="k" aria-labelledby="it"><div class="dk"><h2 id="it"></h2></div><div class="di"><div class="g"><label class="w">Name<input id="i_name"></label><label>Preis<input id="i_preis" inputmode="numeric"></label><label>Gewicht (kg)<input id="i_kg" inputmode="numeric"></label><label>Wertung (1–5)<select id="i_wertung"></select></label><label>Seltenheit<select id="i_seltenheit"></select></label><label class="w">Kaufpreis, wenn man es kaufen kann (z. B. Schlüssel)<input id="i_kaufpreis" inputmode="numeric"></label><label class="c w"><input id="i_sammeln" type="checkbox">Sammelobjekt, nicht verkäuflich</label></div><p class="fe" id="ife" role="alert"></p></div><div class="df"><button id="idel">Item löschen</button><span class="sp"></span><button id="izu">Abbrechen</button><button id="iok" class="h">Speichern</button></div></dialog>
+<dialog id="udlg" class="k" aria-labelledby="ut"><div class="dk"><h2 id="ut">Update</h2><p id="uv"></p></div><div class="di"><div id="un" style="white-space:pre-wrap"></div><p class="fe" id="ufe" role="alert"></p></div><div class="df"><span class="sp" id="us" aria-live="polite"></span><button id="uzu">Später</button><button id="uok" class="h">Jetzt installieren</button></div></dialog>
+<dialog id="edlg" class="k" aria-labelledby="et"><div class="dk"><h2 id="et">Einstellungen</h2></div><div class="di"><div class="g"><label>Inventarplätze<input id="e_plaetze" inputmode="numeric"></label><label>Höchstgewicht (kg)<input id="e_maxKg" inputmode="numeric"></label><label>Maßstab: Preis<input id="e_refPreis" inputmode="numeric"></label><label>Maßstab: Gewicht (kg)<input id="e_refKg" inputmode="numeric"></label><label>Gelb ab (%)<input id="e_gelb" inputmode="numeric"></label><label>Grün ab (%)<input id="e_gruen" inputmode="numeric"></label><label>Tresor: Plätze<input id="e_tresorPlaetze" inputmode="numeric"></label><label>Tresor: Höchstgewicht (kg)<input id="e_tresorKg" inputmode="numeric"></label><label class="c w"><input id="e_tresorTipps" type="checkbox">Im Overlay zeigen, was besser in den Tresor gehört</label><label class="c w"><input id="e_sammeln" type="checkbox">Ich sammle gerade Sammelobjekte (★)</label><label class="w">Taste für das Overlay<select id="e_taste"><option>Strg+F8</option><option>Strg+F9</option><option>Alt+F8</option><option>Alt+F9</option><option>F8</option><option>F9</option><option>Keine</option></select></label><label class="c w"><input id="e_merken" type="checkbox">Unbekannte Items beim Durchsuchen vormerken</label><label class="w">Eingangsordner<input id="e_eingang"></label></div><p class="ok">Nimm einen eigenen Ordner. Bilder darin werden nach dem Übernehmen gelöscht.</p><p class="ok" id="edat"></p><p class="fe" id="efe" role="alert"></p></div><div class="df"><span class="sp"></span><button id="ezu">Abbrechen</button><button id="eok" class="h">Speichern</button></div></dialog>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),T=new URLSearchParams(location.search).get("t"),SE=["Prismana","Orange","Lila","Blau","Grün","Grau"];
+let S={items:[],einstellungen:{}},sort={k:"standard",d:-1},alt=null,liste=[],lauf=0;
+const nf=new Intl.NumberFormat("de-DE"),Z=n=>nf.format(n);
+const zahl=v=>{v=String(v).replace(/[\s.\u00a0\u202f]/g,"");return /^\d+$/.test(v)?+v:NaN};
+async function api(p,o={}){let r;try{r=await fetch("/api/"+p,{...o,headers:{"X-Token":T}})}catch{throw Error("Das Programm antwortet nicht. Bitte starte es neu.")}
+ const j=await r.json().catch(()=>({fehler:"Unerwartete Antwort vom Programm."}));if(!r.ok)throw Error(j.fehler);return j}
+const post=(p,b)=>api(p,{method:"POST",body:b===undefined?null:JSON.stringify(b)});
+let mt;function melde(t,e){const m=$("meld");m.textContent=t;m.className=e?"e":"";m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,e?9000:4500)}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+const ZEI={gruen:"✓",gelb:"=",rot:"✗",sammeln:"★"},WORT={gruen:"Mitnehmen",gelb:"Grenzfall",rot:"Liegen lassen",sammeln:"Sammeln"};
+function urteil(i,u){const d=el("div","u "+u.farbe),b=el("b","",ZEI[u.farbe]);b.title=WORT[u.farbe];b.setAttribute("aria-label",WORT[u.farbe]);d.append(b);
+ if(i.sammeln){d.append(el("span","",u.farbe=="sammeln"?"Sammeln":"–"));return d}
+ d.append(el("span","z",Z(u.prozent)+" %"));const s=el("div","skala"),f=el("i");f.style.width=Math.max(2,Math.min(100,(Math.log10(Math.max(u.prozent,10))-1)/3*100))+"%";s.append(f);d.append(s);
+ if(u.benutzen)d.append(el("small","",Z(u.benutzen)+" % beim Benutzen"));if(u.warnung)d.append(el("small","","⚠ ungewöhnlich niedrig für Prismana"));return d}
+function selt(s){const d=el("span","s"),i=el("i");i.style.background=s?`var(--${s})`:"var(--li)";d.append(i,s||"offen");return d}
+const SP=[["name","Item",""],["seltenheit","Seltenheit",""],["preis","Preis","n"],["kg","kg","n"],["proKg","Preis / kg","n pk"],["wertung","Wertung","n"],["prozent","Vergleichswert",""]];
+function kopf(){$("kopf").replaceChildren(...SP.map(([k,t,c])=>{const th=el("th",c),b=el("button","",t+(sort.k==k?(sort.d>0?" ↑":" ↓"):""));b.dataset.k=k;if(sort.k==k)th.setAttribute("aria-sort",sort.d>0?"ascending":"descending");b.onclick=()=>{sort=sort.k==k?{k,d:-sort.d}:{k,d:k=="name"||k=="seltenheit"?1:-1};male();$("kopf").querySelector(`[data-k=${k}]`).focus()};th.append(b);return th}),el("th"))}
+const rang=s=>{const i=SE.indexOf(s);return i<0?9:i};
+function male(){kopf();const q=$("suche").value.trim().toLowerCase(),f=$("fs").value,wert=i=>i.sammeln?-1:i.preis/(S.einstellungen.maxKg+S.einstellungen.plaetze*i.kg);
+ let a=S.items.filter(i=>(!q||i.name.toLowerCase().includes(q))&&(!f||i.seltenheit==f));
+ const v={name:(x,y)=>x.name.localeCompare(y.name,"de"),seltenheit:(x,y)=>rang(x.seltenheit)-rang(y.seltenheit),proKg:(x,y)=>x.preis/x.kg-y.preis/y.kg,prozent:(x,y)=>wert(x)-wert(y)};
+ a.sort((x,y)=>{if(sort.k!="standard"){const c=(v[sort.k]||((x,y)=>x[sort.k]-y[sort.k]))(x,y)*sort.d;if(c)return c}return rang(x.seltenheit)-rang(y.seltenheit)||wert(y)-wert(x)});
+ $("zeilen").replaceChildren(...a.map(i=>{const r=el("tr"),z=(c,x)=>{const t=el("td",c);x instanceof Node?t.append(x):t.textContent=x;r.append(t)};
+  z("",i.name);z("",selt(i.seltenheit));z("n",Z(i.preis));z("n",Z(i.kg));z("n pk",Z(i.urteil.proKg));z("n",i.wertung||"–");z("",urteil(i,i.urteil));const b=el("button","l","Ändern");b.setAttribute("aria-label",i.name+" ändern");b.onclick=()=>item(i);z("",b);return r}));
+ $("leer").hidden=a.length>0;$("treffer").textContent=a.length==S.items.length?"":`${a.length} von ${S.items.length}`;$("zahl").textContent=S.items.length+" Items"}
+function setze(s){S=s;male();pruef()}
+async function eingang(){try{const e=await api("eingang");$("eintext").textContent=e.gesamt==0?"Zurzeit liegen keine Screenshots darin.":e.gesamt==1?"1 Screenshot wartet.":e.gesamt+" Screenshots warten.";$("einlesen").disabled=!e.gesamt;return e}catch(x){$("eintext").textContent=x.message;$("einlesen").disabled=true}}
+let pt;function pruef(){clearTimeout(pt);pt=setTimeout(async()=>{const p=zahl($("sp").value),k=zahl($("sk").value),o=$("sofort");if(!(p>0&&k>0)){o.replaceChildren(el("p","","Trag Preis und Gewicht ein, dann siehst du sofort, ob es sich lohnt."));return}
+ try{const r=await api(`bewerten?preis=${p}&kg=${k}`),u=r.urteil;const c=el("div",u.farbe);c.append(el("div","gross",ZEI[u.farbe]+" "+WORT[u.farbe]));o.replaceChildren(c,el("p","",(r.item.sammeln?"":Z(u.prozent)+" % · ")+(r.bekannt?r.item.name:"Noch nicht in der Tabelle")))}catch(x){o.replaceChildren(el("p","fe",x.message))}},120)}
+$("sp").oninput=$("sk").oninput=pruef;$("suche").oninput=$("fs").onchange=male;
+/* Bilder prüfen */
+async function start(q){if(!q.length)return;if($("dlg").open)return melde("Schließ zuerst die offene Prüfung ab.",1);
+ const L=++lauf;liste=q.map(x=>({...x}));$("dlg").showModal();$("liste").replaceChildren();$("dok").disabled=true;let n=0;
+ for(const x of liste){if(L!=lauf)return;$("dtext").textContent=`Bild ${++n} von ${liste.length} wird gelesen …`;
+  try{x.e=x.ges?{item:{...x.ges},hinweise:["Beim Durchsuchen gesehen. Den Namen kannst du später über die Item-Karte ergänzen."],alt:null}:x.datei?await post("eingang/lesen?datei="+encodeURIComponent(x.datei)):await api("lesen",{method:"POST",body:x.blob});x.an=!!x.ges||!x.e.hinweise.length||(x.e.gleich&&!!x.datei);if(x.e.gleich&&!x.datei)x.an=false}catch(e){x.f=e.message}
+  if(L!=lauf)return;$("liste").append(karte(x))}
+ $("dtext").textContent="Vergleich die Werte kurz mit dem Bild. Übernommen wird nur, was angehakt ist.";zaehl()}
+function feld(t,v,w,set){const l=el("label","",t),i=el("input");i.value=v;if(w)i.inputMode="numeric";i.oninput=()=>set(i.value);l.append(i);return l}
+function wahl(t,o,v,set){const l=el("label","",t),s=el("select");for(const [a,b] of o){const p=el("option","",b);p.value=a;s.append(p)}s.value=v;s.onchange=()=>set(s.value);l.append(s);return l}
+const WE=[["0","offen"],...[1,2,3,4,5].map(n=>[String(n),String(n)])],SO=[["","offen"],...SE.map(s=>[s,s])];
+function karte(x){const d=el("div","b"),c=el("input"),b=el("img"),r=el("div");c.type="checkbox";c.checked=!!x.an;c.disabled=!!x.f;c.setAttribute("aria-label","Übernehmen");c.onchange=()=>{x.an=c.checked;zaehl()};
+ if(x.ges){const v=el("div");const q=el("button","","Verwerfen");q.onclick=async()=>{try{S=await post("gesehen/verwerfen",x.ges);x.fertig=true;d.remove();male();if(liste.every(y=>y.fertig))ende();else zaehl()}catch(e){melde(e.message,1)}};v.append(q);b.replaceWith(v);d.append(c,v,r)}else{if(!x.url)x.url=x.datei?`/api/eingang/bild?t=${T}&datei=${encodeURIComponent(x.datei)}`:URL.createObjectURL(x.blob);b.src=x.url;b.alt="Screenshot";d.append(c,b,r)}x.el=r;x.c=c;
+ if(x.f){r.append(el("p","fe",x.f),el("p","ok","Dieses Bild bleibt unverändert."));return d}
+ const i=x.e.item,g=el("div","f");g.append(feld("Name",i.name,0,v=>i.name=v),feld("Preis",i.preis,1,v=>i.preis=v),feld("kg",i.kg,1,v=>i.kg=v),wahl("Wertung",WE,String(i.wertung),v=>i.wertung=+v),wahl("Seltenheit",SO,i.seltenheit,v=>i.seltenheit=v));r.append(g);
+ if(x.e.gleich)r.append(el("p","ok","Steht schon genauso in der Tabelle."+(x.datei?" Beim Übernehmen wird nur der Screenshot gelöscht.":"")));for(const h of x.e.hinweise)r.append(el("p","hi",h));x.m=el("p","fe");x.m.setAttribute("role","alert");r.append(x.m);return d}
+function zaehl(){const n=liste.filter(x=>x.an&&!x.f&&!x.fertig).length;$("dok").disabled=!n;$("dok").textContent=n==1?"1 übernehmen":n+" übernehmen";const f=liste.filter(x=>x.f).length;$("dstand").textContent=f?(f==1?"1 Bild war nicht lesbar.":f+" Bilder waren nicht lesbar."):""}
+function ende(){lauf++;for(const x of liste)if(x.blob&&x.url)URL.revokeObjectURL(x.url);liste=[];$("liste").replaceChildren();if($("dlg").open)$("dlg").close();eingang();ovst()}
+$("dlg").oncancel=e=>{e.preventDefault();if(!sich)ende()};$("dzu").onclick=()=>ende();let sich=false;
+$("dok").onclick=async()=>{sich=true;$("dok").disabled=$("dzu").disabled=true;let ok=0,weg=0,fe=0;
+ for(const x of liste){if(!x.an||x.f||x.fertig)continue;x.m.textContent="";try{const i={...x.e.item,preis:zahl(x.e.item.preis),kg:zahl(x.e.item.kg)};if(!(i.preis>0&&i.kg>0))throw Error("Preis und Gewicht müssen ganze Zahlen über 0 sein.");
+   if(!x.gesp){const s=await post("item",{item:i,alt:x.e.alt||null});S=s;x.gesp=true;ok++}
+   if(x.datei){await post("eingang/loeschen?datei="+encodeURIComponent(x.datei));weg++}x.fertig=true;x.el.parentNode.remove()}catch(e){x.m.textContent=e.message;fe++}}
+ sich=false;$("dzu").disabled=false;male();pruef();const t=(ok==1?"1 Item gespeichert.":ok+" Items gespeichert.")+(weg?(weg==1?" 1 Screenshot gelöscht.":` ${weg} Screenshots gelöscht.`):"");
+ if(liste.every(x=>x.fertig)){ende();melde(t)}else{zaehl();melde(fe?t+" Bei den übrigen stimmt noch etwas nicht.":t,fe)}};
+const blobs=f=>start([...f].filter(x=>/^image\//.test(x.type)).map(blob=>({blob})));
+$("ablage").onclick=()=>$("datei").click();$("datei").onchange=e=>{blobs(e.target.files);e.target.value=""};
+let zt;addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("zieh");clearTimeout(zt);zt=setTimeout(()=>document.body.classList.remove("zieh"),250)});
+addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files;if(f.length&&![...f].some(x=>/^image\//.test(x.type)))return melde("Bitte leg nur Bilder ab (PNG oder JPG).",1);blobs(f)});
+addEventListener("paste",e=>{const f=[...e.clipboardData.files].filter(x=>/^image\//.test(x.type));if(f.length){e.preventDefault();blobs(f)}});
+$("einlesen").onclick=async()=>{const e=await eingang();if(e)start(e.dateien.map(datei=>({datei})))};$("ordner").onclick=()=>post("ordner").catch(x=>melde(x.message,1));
+/* Overlay */
+let ovan=false;async function ovst(){try{const o=await api("overlay");ovan=o.an;$("ovb").textContent=o.an?"Overlay ausschalten":"Overlay einschalten";$("ovb").className=o.an?"":"h";$("ovt").textContent=o.status;
+ $("ges").hidden=!o.gesehen;$("gest").textContent=o.gesehen==1?"1 Item steht noch nicht in deiner Tabelle.":o.gesehen+" Items stehen noch nicht in deiner Tabelle."}catch{}}
+$("ovb").onclick=async()=>{try{await post("overlay?an="+(ovan?0:1));await ovst()}catch(e){melde(e.message,1)}};
+$("gesb").onclick=async()=>{const s=await api("stand");S=s;start((s.gesehen||[]).map(ges=>({ges})))};
+setInterval(()=>{if(!document.hidden)ovst()},1500);addEventListener("focus",ovst);
+/* Item bearbeiten */
+for(const [a,b] of WE){const o=el("option","",b);o.value=a;$("i_wertung").append(o)}for(const [a,b] of SO){const o=el("option","",b);o.value=a;$("i_seltenheit").append(o)}
+function item(i){alt=i||null;$("it").textContent=i?"Item bearbeiten":"Item anlegen";$("idel").hidden=!i;$("idel").textContent="Item löschen";const v=i||{name:"",preis:"",kg:"",wertung:0,seltenheit:""};$("i_name").value=v.name;$("i_preis").value=v.preis;$("i_kg").value=v.kg;$("i_wertung").value=v.wertung;$("i_seltenheit").value=v.seltenheit;$("i_kaufpreis").value=v.kaufpreis||"";$("i_sammeln").checked=!!v.sammeln;$("ife").textContent="";$("idlg").showModal()}
+$("neu").onclick=()=>item();$("izu").onclick=()=>$("idlg").close();
+$("iok").onclick=async()=>{const k=$("i_kaufpreis").value.trim(),i={name:$("i_name").value,preis:zahl($("i_preis").value),kg:zahl($("i_kg").value),wertung:+$("i_wertung").value,seltenheit:$("i_seltenheit").value,kaufpreis:k?zahl(k):0,sammeln:$("i_sammeln").checked};
+ if(!(i.preis>0&&i.kg>0)||isNaN(i.kaufpreis))return $("ife").textContent="Preis und Gewicht müssen ganze Zahlen über 0 sein.";
+ try{setze(await post("item",{item:i,alt:alt&&{preis:alt.preis,kg:alt.kg,name:alt.name}}));$("idlg").close();melde("Gespeichert.")}catch(e){$("ife").textContent=e.message}};
+$("idel").onclick=async()=>{const b=$("idel");if(b.textContent!="Wirklich löschen?")return b.textContent="Wirklich löschen?";try{setze(await post("item/loeschen",{preis:alt.preis,kg:alt.kg,name:alt.name}));$("idlg").close();melde(`„${alt.name}“ gelöscht.`)}catch(e){$("ife").textContent=e.message}};
+/* Update */
+let updl=false;$("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.textContent="Suche …";try{const u=await api("update");if(!u.da)melde(`Du hast die neueste Version (${u.jetzt}).`);
+ else{$("ut").textContent=`Version ${u.neu} ist da`;$("uv").textContent=`Installiert ist ${u.jetzt}. Deine Tabelle und Einstellungen bleiben erhalten.`;$("un").textContent=(u.text||"").trim()||"Zu dieser Version gibt es keine Beschreibung.";$("ufe").textContent=$("us").textContent="";$("udlg").showModal()}}catch(e){melde(e.message,1)}b.disabled=false;b.textContent="Nach Updates suchen"};
+$("uzu").onclick=()=>$("udlg").close();$("udlg").oncancel=e=>{if(updl)e.preventDefault()};
+$("uok").onclick=async()=>{updl=true;$("uok").disabled=$("uzu").disabled=true;$("ufe").textContent="";$("us").textContent="Wird heruntergeladen und geprüft …";const alt=S.version;
+ const stop=t=>{updl=false;$("uok").disabled=$("uzu").disabled=false;$("us").textContent="";$("ufe").textContent=t};
+ try{await post("update")}catch(e){return stop(e.message)}$("us").textContent="Beutewaage startet neu …";let weg=false;
+ for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,400));try{const s=await api("stand");if(s.version!=alt)return location.reload();if(weg||i>7)return stop("Die neue Version ist nicht gestartet. Du nutzt weiter "+alt+".")}catch{weg=true}}
+ stop("Das Update hat zu lange gedauert. Bitte starte Beutewaage neu.")};
+/* Einstellungen */
+const EZ=["plaetze","maxKg","refPreis","refKg","gelb","gruen","tresorPlaetze","tresorKg"];
+$("einst").onclick=()=>{const e=S.einstellungen;for(const k of EZ)$("e_"+k).value=e[k];$("e_sammeln").checked=e.sammeln;$("e_taste").value=e.taste;$("e_merken").checked=e.merken;$("e_tresorTipps").checked=e.tresorTipps;$("e_eingang").value=e.eingang;$("edat").textContent=`Deine Tabelle liegt in ${S.datenordner}. Version ${S.version}.`;$("efe").textContent="";$("edlg").showModal()};
+$("ezu").onclick=()=>$("edlg").close();$("eok").onclick=async()=>{const e={taste:$("e_taste").value,merken:$("e_merken").checked,tresorTipps:$("e_tresorTipps").checked,sammeln:$("e_sammeln").checked,eingang:$("e_eingang").value};for(const k of EZ){e[k]=zahl($("e_"+k).value);if(isNaN(e[k]))return $("efe").textContent="Bitte trage überall ganze Zahlen ein."}
+ try{setze(await post("einstellungen",e));$("edlg").close();eingang();melde("Einstellungen gespeichert.")}catch(x){$("efe").textContent=x.message}};
+for(const [d,b] of [["idlg","iok"],["edlg","eok"]])$(d).onkeydown=e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"&&e.target.type!="checkbox"){e.preventDefault();$(b).click()}};
+const es=new EventSource("/api/verbunden?t="+T);es.onopen=()=>$("aus").hidden=true;es.onerror=()=>setTimeout(()=>{if(es.readyState!=1&&!updl)$("aus").hidden=false},3000);
+addEventListener("focus",eingang);setInterval(()=>{if(!document.hidden&&!$("dlg").open)eingang()},5000);
+api("stand").then(setze).catch(e=>melde(e.message,1));eingang();ovst();
+</script></body></html>

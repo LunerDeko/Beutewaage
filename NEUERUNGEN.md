@@ -1,0 +1,4 @@
+- Tresor-Tipp: Das Overlay zeigt, wenn ein Item aus dem Rucksack besser in den Tresor gehört und welches dafür raus sollte.
+- Esc blendet das Overlay sofort aus. Es kommt erst wieder, wenn du das Inventar neu öffnest.
+- Bewertet wird nur noch die rechte Seite.
+- Bei vollem Rucksack zeigt das Overlay nur den besten Tausch.

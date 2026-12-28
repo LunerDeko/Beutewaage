@@ -1,0 +1,48 @@
+cdb247ee|Seelenbeben|307200|5|2|Prismana
+8a4d699e|Grüne Himbeere|1573|1|1|Blau
+240b9896|Abendsturm|2989|1|1|Lila
+226e4c31|Prismarose|13493|2|1|Orange
+df40b05b|Prismana-Krone|93474|5|2|Prismana
+da97cc2b|Rote Himbeere|1618|1|1|Blau
+add8ab0d|Silberaderfarn|14229|2|1|Orange
+7da14703|Lichtknospe|1664|1|1|Blau
+d7018137|Prismana-Orchidee|20084|2|1|Orange
+75f98675|Meeresdistel|2070|2|1|Blau
+2cc65b57|Nachtgras|1608|1|1|Blau
+58008fe0|Abendsturm|2989|1|1|Lila
+beba444f|Prismana-Glockenblume|22655|3|1|Orange
+edd49647|Smaragdhalskette|4785|2|1|Lila
+b97a6d31|Goldener Stock|26793|4|2|Orange
+725ad51f|Rotes Drachenidol|143397|9|3|Prismana
+55d11891|Sterndiamant-Schärpe|27965|4|2|Orange
+81ec702e|Smaragdsiegelring|28080|3|1|Orange
+07243f04|Feines Kupfererz|3226|3|1|Blau
+80c1a654|Prismana-Chalcedon|27000|2|1|Orange
+a9c4d30f|Feines Zinnerz|3112|3|1|Blau
+9d3db92e|Mithrilerz|19228|5|2|Orange
+a91db9fa|Platinerz|42484|6|2|Orange
+3628bb5f|Prismana-Opal|34584|5|2|Orange
+969f4414|Taubenblut-Rubin|19584|3|1|Orange
+2fd18f3a|Kaiserjade|25200|2|1|Orange
+4370fe98|Ammolit|17280|3|1|Orange
+36dd9a88|Prismana-Chalcedon|27000|2|1|Orange
+3c339ce7|Prismana-Diamant|34560|3|1|Orange
+ab4d6363|Gezeitenstein|101749|2|1|Prismana
+9d66a8a0|Brandungsbart|268280|2|1|Prismana
+ae575c80|Sammlerstück: Brandungsbart|500000|2|1|Prismana
+91e4132f|Blätterfeder-Wunschblüte|221957|1|1|Prismana
+15ff395f|Sammlerstück: Blätterfeder-Wunschblüte|405311|1|1|Prismana
+76720000|Frostschleier|869583|4|2|Prismana
+850de3cb|Sammlerstück: Frostschleier|1800000|4|2|Prismana
+58124703|Blasentraum|319968|7|3|Prismana
+1c0fcdbf|Sammlerstück: Blasentraum|653200|7|3|Prismana
+1af68f82|Ahornhelden-Holzschwert|313536|8|3|Prismana
+5baf5989|Echo des Meeres|5000000|3|1|Prismana
+f1128a95|Dunkeldornrose|80375|4|2|Prismana
+cf0c6081|Goldene Musiknote|18000|1|1|Orange
+b2d98f7b|Violette Musiknote|6750|1|1|Lila
+f7c4157d|Vergoldete Meeresschnecke|22500|1|1|Orange
+16bfa61f|Versilberter Schlüssel|35000|1|1|Lila
+9131597b|Vergoldeter Schlüssel|70000|1|1|Orange
+3ed1bc9f|Rostiger Eisenschlüssel|7000|1|1|Blau
+d56386cf|Prismana-Schalenscherbe|500|1|1|Orange

@@ -1,0 +1,482 @@
+[
+ {
+  "name": "Seelenbeben",
+  "preis": 307200,
+  "kg": 5,
+  "wertung": 2,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Grüne Himbeere",
+  "preis": 1573,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Abendsturm",
+  "preis": 2989,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Prismarose",
+  "preis": 13493,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Prismana-Krone",
+  "preis": 93474,
+  "kg": 5,
+  "wertung": 2,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Rote Himbeere",
+  "preis": 1618,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Silberaderfarn",
+  "preis": 14229,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Lichtknospe",
+  "preis": 1664,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Prismana-Orchidee",
+  "preis": 20084,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Meeresdistel",
+  "preis": 2070,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Nachtgras",
+  "preis": 1608,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Prismana-Glockenblume",
+  "preis": 22655,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Smaragdhalskette",
+  "preis": 4785,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Goldener Stock",
+  "preis": 26793,
+  "kg": 4,
+  "wertung": 2,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Rotes Drachenidol",
+  "preis": 143397,
+  "kg": 9,
+  "wertung": 3,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Sterndiamant-Schärpe",
+  "preis": 27965,
+  "kg": 4,
+  "wertung": 2,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Smaragdsiegelring",
+  "preis": 28080,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Feines Kupfererz",
+  "preis": 3226,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Prismana-Chalcedon",
+  "preis": 27000,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Feines Zinnerz",
+  "preis": 3112,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Mithrilerz",
+  "preis": 19228,
+  "kg": 5,
+  "wertung": 2,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Platinerz",
+  "preis": 42484,
+  "kg": 6,
+  "wertung": 2,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Prismana-Opal",
+  "preis": 34584,
+  "kg": 5,
+  "wertung": 2,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Taubenblut-Rubin",
+  "preis": 19584,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Kaiserjade",
+  "preis": 25200,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Ammolit",
+  "preis": 17280,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Prismana-Diamant",
+  "preis": 34560,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Gezeitenstein",
+  "preis": 101749,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Brandungsbart",
+  "preis": 268280,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Sammlerstück: Brandungsbart",
+  "preis": 500000,
+  "kg": 2,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Blätterfeder-Wunschblüte",
+  "preis": 221957,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Sammlerstück: Blätterfeder-Wunschblüte",
+  "preis": 405311,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Frostschleier",
+  "preis": 869583,
+  "kg": 4,
+  "wertung": 2,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Sammlerstück: Frostschleier",
+  "preis": 1800000,
+  "kg": 4,
+  "wertung": 2,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Blasentraum",
+  "preis": 319968,
+  "kg": 7,
+  "wertung": 3,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Sammlerstück: Blasentraum",
+  "preis": 653200,
+  "kg": 7,
+  "wertung": 3,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Ahornhelden-Holzschwert",
+  "preis": 313536,
+  "kg": 8,
+  "wertung": 3,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Echo des Meeres",
+  "preis": 5000000,
+  "kg": 3,
+  "wertung": 1,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Dunkeldornrose",
+  "preis": 80375,
+  "kg": 4,
+  "wertung": 2,
+  "seltenheit": "Prismana"
+ },
+ {
+  "name": "Goldene Musiknote",
+  "preis": 18000,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Violette Musiknote",
+  "preis": 6750,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Vergoldete Meeresschnecke",
+  "preis": 22500,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Versilberter Schlüssel",
+  "preis": 35000,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Lila",
+  "kaufpreis": 50000
+ },
+ {
+  "name": "Vergoldeter Schlüssel",
+  "preis": 70000,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Orange",
+  "kaufpreis": 100000
+ },
+ {
+  "name": "Rostiger Eisenschlüssel",
+  "preis": 7000,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Blau",
+  "kaufpreis": 10000
+ },
+ {
+  "name": "Prismana-Schalenscherbe",
+  "preis": 500,
+  "kg": 1,
+  "wertung": 1,
+  "seltenheit": "Orange",
+  "sammeln": true
+ },
+ {
+  "name": "Unbekannt (Granatapfel)",
+  "preis": 13509,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Unbekannt (blaue Pilze)",
+  "preis": 4505,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (helle Blüten)",
+  "preis": 3516,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (grüne Vase)",
+  "preis": 6287,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (eisblaue Blume)",
+  "preis": 3890,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (goldener Topf)",
+  "preis": 5283,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (gelbe Blüten)",
+  "preis": 3293,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (bunte Blütenrispen)",
+  "preis": 14400,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Unbekannt (bunte Blumen)",
+  "preis": 13200,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Unbekannt (türkiser Kristall)",
+  "preis": 3413,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (roter Würfel)",
+  "preis": 6033,
+  "kg": 4,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (kleine blaue Pilze)",
+  "preis": 775,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Grün"
+ },
+ {
+  "name": "Unbekannt (rote Pilze)",
+  "preis": 819,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Grün"
+ },
+ {
+  "name": "Unbekannt (weiße Pilze)",
+  "preis": 881,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Grün"
+ },
+ {
+  "name": "Unbekannt (blauer Stein)",
+  "preis": 8735,
+  "kg": 4,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (blaue Blume)",
+  "preis": 17280,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Orange"
+ },
+ {
+  "name": "Unbekannt (Bronzeschale)",
+  "preis": 1907,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Unbekannt (grüner Stein)",
+  "preis": 3039,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (bunter Stein)",
+  "preis": 5672,
+  "kg": 3,
+  "wertung": 0,
+  "seltenheit": "Lila"
+ },
+ {
+  "name": "Unbekannt (roter Stein)",
+  "preis": 2673,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Blau"
+ },
+ {
+  "name": "Unbekannt (gelber Kristall)",
+  "preis": 462,
+  "kg": 2,
+  "wertung": 0,
+  "seltenheit": "Grau"
+ },
+ {
+  "name": "Unbekannt (Perlenarmband)",
+  "preis": 381,
+  "kg": 1,
+  "wertung": 0,
+  "seltenheit": "Grau"
+ }
+]

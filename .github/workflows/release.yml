@@ -1,0 +1,31 @@
+name: Version veröffentlichen
+# Bei jedem Stand auf main: Steht in main.go eine neue Versionsnummer, wird sie gebaut und veröffentlicht.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Testen
+        run: go vet . && go test .
+      - name: Bauen und veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^var version = "\(.*\)"$/\1/p' main.go)
+          test -n "$v"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v gibt es schon."; exit 0; fi
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o Beutewaage.exe .
+          gh release create "v$v" Beutewaage.exe --target "$GITHUB_SHA" --title "Beutewaage $v" --notes-file NEUERUNGEN.md
