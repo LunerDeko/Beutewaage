@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Warnung bei den täglichen Aufträgen: Liegt der gesuchte Kristall in einem Angebot,
+// Warnung bei den täglichen Aufträgen: Liegt eine gesuchte Belohnung in einem Angebot,
 // wird die Karte umrandet. Klicks werden nie abgefangen oder ausgelöst.
 
 var ton = spieleTon // in Tests ersetzbar
@@ -17,6 +17,7 @@ type kachel struct {
 	x, y, s int // linke obere Ecke und Seitenlänge
 	farbe   string
 	kris    bool
+	muster  []byte
 }
 
 type auftrag struct{ ks []kachel }
@@ -112,6 +113,7 @@ func leseAuftraege(im *Img, hoehe int) (out []auftrag) {
 		if len(reihe) == 4 && im.sendenKnopf(reihe) {
 			for i := range reihe {
 				reihe[i].kris = im.kristall(reihe[i])
+				reihe[i].muster = im.muster(reihe[i])
 			}
 			out = append(out, auftrag{reihe})
 		}
@@ -206,31 +208,41 @@ func (o *Overlay) auftragRunde(e Einstellungen, gen int64) bool {
 	}
 	var ws []warnung
 	var ps []probe
-	warnt := map[int]bool{}
+	warnt := map[string]bool{}
+	o.app.mu.Lock()
+	bs := append([]Belohnung(nil), o.app.d.Belohnungen...)
+	o.app.mu.Unlock()
 	for _, a := range as {
-		for _, k := range a.ks {
-			if !k.kris || !(k.farbe == "Orange" || k.farbe == "Lila" && e.AuftragLila) {
-				continue
+		// Je Karte zählt der seltenste Treffer.
+		var k *kachel
+		id := ""
+		for i := range a.ks {
+			for _, b := range bs {
+				if b.passt(a.ks[i]) && (k == nil || rangFarbe[a.ks[i].farbe] > rangFarbe[k.farbe]) {
+					k, id = &a.ks[i], b.ID
+				}
 			}
-			nr := (a.ks[0].x + k.s) / (2 * k.s)
-			warnt[nr] = true
-			ws = append(ws, warnungFuer(a, k.farbe, ox, oy))
-			p := probe{x: k.x + k.s/4 + ox, y: k.y + int(math.Round(.96*float64(k.s))) + oy}
-			w := k.s / 2
-			i := ((p.y-oy)*im.W + p.x - ox) * 3
-			p.rgb = append([]uint8(nil), im.RGB[i:i+w*3]...)
-			ps = append(ps, p)
-			if e.AuftragTon && !o.warnt[nr] {
-				ton()
-			}
-			break
+		}
+		if k == nil {
+			continue
+		}
+		nr := fmt.Sprint((a.ks[0].x+k.s)/(2*k.s), id, k.farbe)
+		warnt[nr] = true
+		ws = append(ws, warnungFuer(a, k.farbe, ox, oy))
+		p := probe{x: k.x + k.s/4 + ox, y: k.y + int(math.Round(.96*float64(k.s))) + oy}
+		w := k.s / 2
+		i := ((p.y-oy)*im.W + p.x - ox) * 3
+		p.rgb = append([]uint8(nil), im.RGB[i:i+w*3]...)
+		ps = append(ps, p)
+		if e.AuftragTon && !o.warnt[nr] {
+			ton()
 		}
 	}
 	o.warnt = warnt
 	if len(ws) == 0 {
 		o.proben_(nil, gen, 0)
 		o.verberge()
-		o.setze("Tägliche Aufträge: Der gesuchte Kristall ist nicht dabei.")
+		o.setze("Tägliche Aufträge: Keine gesuchte Belohnung dabei.")
 		return true
 	}
 	key := fmt.Sprint("auftrag", ws)
@@ -240,7 +252,7 @@ func (o *Overlay) auftragRunde(e Einstellungen, gen int64) bool {
 		o.letztes, o.sichtbar = key, true
 	}
 	o.proben_(ps, gen, 40*time.Millisecond)
-	o.setze("Tägliche Aufträge: Kristall gefunden!")
+	o.setze("Tägliche Aufträge: Gesuchte Belohnung gefunden!")
 	return true
 }
 
@@ -254,20 +266,28 @@ func (o *Overlay) proben_(ps []probe, gen int64, pause time.Duration) {
 	o.proben, o.pausenZeit = ps, pause
 }
 
+var rangFarbe = map[string]int{"Grün": 1, "Blau": 2, "Lila": 3, "Orange": 4}
+
 type warnung struct {
-	r       image.Rectangle // Karte
-	s       int
-	f       color.NRGBA
-	schildY int
+	r     image.Rectangle // Karte
+	s     int
+	f     color.NRGBA
+	knopf image.Point // Mitte des Aktualisieren-Knopfes, bleibt frei
 }
 
 func warnungFuer(a auftrag, farbe string, ox, oy int) warnung {
 	s := float64(a.ks[0].s)
 	x0, x1, y := float64(a.ks[0].x+ox), float64(a.ks[3].x+a.ks[3].s+ox), float64(a.ks[0].y+oy)
 	w := warnung{r: image.Rect(int(x0-.25*s), int(y-5.27*s), int(x1+.24*s), int(y+2.36*s)), s: int(s), f: color.NRGBA{255, 48, 48, 255}}
-	if farbe == "Lila" {
+	switch farbe {
+	case "Lila":
 		w.f = color.NRGBA{190, 70, 255, 255}
+	case "Blau":
+		w.f = color.NRGBA{50, 150, 255, 255}
+	case "Grün":
+		w.f = color.NRGBA{60, 210, 110, 255}
 	}
+	w.knopf = image.Pt(int(x1+.04*s), int(y-5.04*s))
 	return w
 }
 
@@ -294,6 +314,9 @@ func (o *Overlay) maleWarnung(ws []warnung) (*image.NRGBA, int, int) {
 				dy := math.Abs(float64(y)+.5-cy) - (hy - er)
 				t := math.Hypot(math.Max(dx, 0), math.Max(dy, 0)) + math.Min(math.Max(dx, dy), 0) - er
 				al := math.Min(1, math.Max(0, .5-t)) * math.Min(1, math.Max(0, t+float64(d)+.5))
+				if kx, ky := x+b.Min.X-w.knopf.X, y+b.Min.Y-w.knopf.Y; kx*kx+ky*ky < w.s*w.s*37*37/10000 {
+					continue
+				}
 				if al > 0 && image.Pt(x, y).In(img.Rect) {
 					img.SetNRGBA(x, y, color.NRGBA{w.f.R, w.f.G, w.f.B, uint8(255 * al)})
 				}

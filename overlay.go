@@ -60,9 +60,9 @@ type Overlay struct {
 	pause        time.Time // nach dem Schließen kurz nichts Neues zeigen
 	linksProben  []probe
 	pausenZeit   time.Duration
-	auftragSicht bool         // tägliche Aufträge sind offen
-	warnt        map[int]bool // Karten, für die der Ton schon kam
-	proben       []probe      // Stellen, an denen die Wache das Schließen erkennt
+	auftragSicht bool            // tägliche Aufträge sind offen
+	warnt        map[string]bool // Karten, für die der Ton schon kam
+	proben       []probe         // Stellen, an denen die Wache das Schließen erkennt
 	linksT       time.Time
 }
 

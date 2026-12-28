@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-var version = "0.6.0"
+var version = "0.7.0"
 
 //go:embed start.json
 var startItems []byte
@@ -60,7 +60,7 @@ type Einstellungen struct {
 	ProKg         bool  `json:"proKg"`
 
 	Auftraege   bool `json:"auftraege"`
-	AuftragLila bool `json:"auftragLila"`
+	AuftragLila bool `json:"auftragLila,omitempty"` // nur noch für die Übernahme von 0.6
 	AuftragTon  bool `json:"auftragTon"`
 }
 
@@ -68,6 +68,7 @@ type Daten struct {
 	Format        int           `json:"format"`
 	Items         []Item        `json:"items"`
 	Gesehen       []Item        `json:"gesehen,omitempty"`
+	Belohnungen   []Belohnung   `json:"belohnungen"`
 	Einstellungen Einstellungen `json:"einstellungen"`
 }
 
@@ -177,7 +178,7 @@ func dataDir() string {
 
 func standard() Daten {
 	home, _ := os.UserHomeDir()
-	d := Daten{Format: 2, Einstellungen: Einstellungen{Plaetze: 21, MaxKg: 74, RefPreis: 6750, RefKg: 1, Gelb: 90, Gruen: 110, Sammeln: true, Taste: "Strg+F8", Merken: true, TresorKg: 17, TresorPlaetze: 3, TresorTipps: true, Auftraege: true, Eingang: filepath.Join(home, "Pictures", "Beutewaage-Eingang")}}
+	d := Daten{Format: 3, Belohnungen: standardBelohnungen(false), Einstellungen: Einstellungen{Plaetze: 21, MaxKg: 74, RefPreis: 6750, RefKg: 1, Gelb: 90, Gruen: 110, Sammeln: true, Taste: "Strg+F8", Merken: true, TresorKg: 17, TresorPlaetze: 3, TresorTipps: true, Auftraege: true, Eingang: filepath.Join(home, "Pictures", "Beutewaage-Eingang")}}
 	_ = json.Unmarshal(startItems, &d.Items)
 	return d
 }
@@ -188,12 +189,16 @@ func liesDaten(p string) (Daten, error) {
 		return Daten{}, err
 	}
 	d := standard()
-	d.Items, d.Format = nil, 1
+	d.Items, d.Belohnungen, d.Format = nil, nil, 1
 	if err := json.Unmarshal(b, &d); err != nil {
 		return Daten{}, fmt.Errorf("defekt: %w", err)
 	}
 	if d.Format < 2 {
 		d.ergaenzen()
+	}
+	if d.Format < 3 || len(d.Belohnungen) == 0 {
+		d.Belohnungen = standardBelohnungen(d.Einstellungen.AuftragLila)
+		d.Einstellungen.AuftragLila, d.Format = false, 3
 	}
 	return d, d.Einstellungen.pruefe()
 }
@@ -313,7 +318,7 @@ func (a *App) stand() map[string]any {
 	for _, i := range a.d.Items {
 		z = append(z, zeile{i, a.d.Einstellungen.bewerte(i)})
 	}
-	return map[string]any{"items": z, "einstellungen": a.d.Einstellungen, "gesehen": a.d.Gesehen, "version": version, "datenordner": a.dir}
+	return map[string]any{"items": z, "einstellungen": a.d.Einstellungen, "gesehen": a.d.Gesehen, "belohnungen": a.heimatStand(), "version": version, "datenordner": a.dir}
 }
 
 func (a *App) finde(preis, kg int64) int {
@@ -326,18 +331,26 @@ func (a *App) finde(preis, kg int64) int {
 }
 
 func bildLesen(b []byte) (Karte, error) {
+	im, err := bildOeffnen(b)
+	if err != nil {
+		return Karte{}, err
+	}
+	return erkenne(im)
+}
+
+func bildOeffnen(b []byte) (image.Image, error) {
 	c, _, err := image.DecodeConfig(bytes.NewReader(b))
 	if err != nil {
-		return Karte{}, errors.New("Diese Datei ist kein lesbares Bild. Möglich sind PNG und JPG.")
+		return nil, errors.New("Diese Datei ist kein lesbares Bild. Möglich sind PNG und JPG.")
 	}
 	if c.Width < 40 || c.Height < 40 || c.Width > 20000 || c.Height > 20000 || c.Width*c.Height > 60000000 {
-		return Karte{}, errors.New("Das Bild ist zu groß oder zu klein.")
+		return nil, errors.New("Das Bild ist zu groß oder zu klein.")
 	}
 	im, _, err := image.Decode(bytes.NewReader(b))
 	if err != nil {
-		return Karte{}, errors.New("Das Bild ist beschädigt.")
+		return nil, errors.New("Das Bild ist beschädigt.")
 	}
-	return erkenne(im)
+	return im, nil
 }
 
 // ergebnis ergänzt die gelesene Karte um Hinweise und vorhandene Einträge.
@@ -628,6 +641,9 @@ func (a *App) routes() http.Handler {
 		an, st := a.ov.stand()
 		antwort(w, 200, map[string]any{"an": an, "status": st, "gesehen": n})
 	})
+	m.HandleFunc("POST /api/heimat/lesen", a.heimatLesen)
+	m.HandleFunc("POST /api/heimat/belohnung", a.heimatSpeichern)
+	m.HandleFunc("POST /api/heimat/loeschen", a.heimatLoeschen)
 	m.HandleFunc("POST /api/ton", func(w http.ResponseWriter, r *http.Request) {
 		spieleTon()
 		antwort(w, 200, map[string]bool{"ok": true})
@@ -674,6 +690,7 @@ func (a *App) aendern(w http.ResponseWriter, f func(*Daten) error) {
 	defer a.mu.Unlock()
 	neu := a.d
 	neu.Items = append([]Item{}, a.d.Items...)
+	neu.Belohnungen = append([]Belohnung{}, a.d.Belohnungen...)
 	neu.Gesehen = append([]Item(nil), a.d.Gesehen...)
 	if err := f(&neu); err != nil {
 		fehler(w, 409, err.Error())

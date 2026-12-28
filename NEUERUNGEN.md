@@ -1,3 +1,4 @@
-- Tägliche Aufträge: Liegt der orangene Kristall in einem Angebot, umrandet das Overlay die Karte und zeigt „STOPP“ über dem Aktualisieren-Knopf.
-- In den Einstellungen: auch beim lila Kristall warnen, Signalton zuschalten oder die Warnung abschalten.
-- Klicks kommen weiterhin immer ganz normal im Spiel an.
+- Zwei Kategorien: „Eggheist“ mit allem Bisherigen und „Heimat“ für die täglichen Aufträge.
+- Heimat: Eigene Belohnungen per Screenshot hinzufügen und für jede wählen, bei welchen Farben gewarnt wird.
+- Die Eggheist-Einstellungen haben einen eigenen Knopf. Oben rechts bleibt nur, was für beide gilt.
+- Der Warnrahmen lässt den Aktualisieren-Knopf jetzt frei.
